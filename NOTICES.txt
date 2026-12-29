@@ -1,0 +1,25 @@
+中国人民大学·秋日漫游
+
+这是个人制作的中关村校区三维漫游，供校园漫游体验使用。
+建筑外观、树位和通行范围含有估计，场景不作为实际交通或安全指引。
+
+开场与操作
+等待东门画面下方出现「点击任意键进入」，按键或单击画面。
+W、A、S、D 控制移动，按住 Shift 加快速度，移动鼠标环顾。
+在地面上按空格跳跃，可原地起跳，也可边走边跳。落地后可以再次起跳。
+按 Esc 暂停，打开游戏说明、调整画质或退出游戏。
+按 M 打开校园地图。滚轮缩放、左键拖动，点击地标或搜索结果即可传送。
+按 G 起飞或降落，飞行时用空格上升、Q 下降。按 L 切换时段，V 切换镜头。
+
+项目与许可
+本项目由个人独立制作，未经学校官方发布。校名、校徽等标识的权利归各自权利人所有。
+原创代码采用 MIT 许可，详见安装目录中的 APPLICATION-LICENSE.txt。
+源码和版本更新见 https://github.com/HOWML-lx/renmin-campus-autumn
+
+数据和组件
+地图数据 © OpenStreetMap contributors，采用 ODbL 1.0。
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+校准后的校园底图和分区图层见安装目录内的 map-data 文件夹。
+三维渲染使用 Three.js，许可见 THREE-LICENSE.txt。
+桌面运行环境使用 Electron 和 Chromium，许可见 LICENSE 与 LICENSES.chromium.html。

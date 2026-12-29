@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; worker-src blob:; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>中国人民大学·秋日漫游</title>
+  <link rel="preload" as="image" href="east-gate.webp">
+  <link rel="stylesheet" href="game.css">
+</head>
+<body data-screen="loading">
+  <canvas id="view" tabindex="-1" aria-label="中关村校园。WASD 行走，鼠标环顾，M 地图，Esc 暂停。"></canvas>
+  <button id="cover" aria-disabled="true" tabindex="-1">
+    <img id="panorama" src="east-gate.webp" alt="" fetchpriority="high">
+    <span id="prompt" role="status" aria-live="polite">正在进入校园　·　门外全景</span>
+  </button>
+
+  <svg class="definitions" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="backArrow" viewBox="0 0 24 24"><path d="M11 5 4 12l7 7M4 12h16"/></symbol>
+      <symbol id="rightArrow" viewBox="0 0 24 24"><path d="m13 5 7 7-7 7M4 12h16"/></symbol>
+      <symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+      <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+      <symbol id="locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.7"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></symbol>
+      <symbol id="frame" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></symbol>
+      <symbol id="pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="shade" hidden></div>
+  <section id="pause" class="panel" aria-labelledby="pauseTitle" hidden>
+    <div class="brand"><img src="emblem.png" alt=""><span>秋日漫游　·　中关村校区</span></div>
+    <h1 id="pauseTitle">中国人民大学</h1>
+    <div class="place"><svg><use href="#pin"/></svg><span id="nearby"></span></div>
+    <nav aria-label="暂停菜单">
+      <button data-go="play">继续游戏<kbd>Esc</kbd></button>
+      <button data-go="map">校园地图<kbd>M</kbd></button>
+      <button data-go="help">游戏说明<svg><use href="#rightArrow"/></svg></button>
+      <button data-go="settings">画面与操作<svg><use href="#rightArrow"/></svg></button>
+      <button data-go="quit" class="leave">退出游戏</button>
+    </nav>
+  </section>
+
+  <section id="help" class="panel" aria-labelledby="helpTitle" hidden>
+    <button class="back" data-go="pause"><svg><use href="#backArrow"/></svg>返回菜单<kbd>Esc</kbd></button>
+    <h2 id="helpTitle">游戏说明</h2>
+    <p>按 <b>M</b> 打开地图，点击地标或搜索结果即可传送。</p>
+    <dl class="controls">
+      <div><dt>前进、左移、后退、右移</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dd></div>
+      <div><dt>环顾四周</dt><dd>移动鼠标</dd></div>
+      <div><dt>加速移动</dt><dd>按住 <kbd>Shift</kbd></dd></div>
+      <div><dt>步行或奔跑时跳跃</dt><dd><kbd>空格</kbd></dd></div>
+      <div><dt>打开或关闭地图</dt><dd><kbd>M</kbd></dd></div>
+      <div><dt>暂停、返回或继续</dt><dd><kbd>Esc</kbd></dd></div>
+      <div><dt>起飞或降落</dt><dd><kbd>G</kbd></dd></div>
+      <div><dt>飞行时上升、下降</dt><dd><kbd>空格</kbd><kbd>Q</kbd></dd></div>
+      <div><dt>切换时段、切换镜头</dt><dd><kbd>L</kbd><kbd>V</kbd></dd></div>
+    </dl>
+    <p class="note">滚动滚轮缩放地图，按住左键拖动。大多数楼宇可以走到门前，部分庭院和连廊也可以穿行。</p>
+    <small>地图数据 © OpenStreetMap contributors · ODbL 1.0</small>
+  </section>
+
+  <section id="settings" class="panel" aria-labelledby="settingsTitle" hidden>
+    <button class="back" data-go="pause"><svg><use href="#backArrow"/></svg>返回菜单<kbd>Esc</kbd></button>
+    <h2 id="settingsTitle">画面与操作</h2>
+    <h3>画面质量</h3>
+    <div class="options" id="quality" role="group" aria-label="画面质量"></div>
+    <p class="note">如果移动时画面卡顿，可以选择「流畅」或「均衡」。</p>
+    <h3>校园时段 <kbd>L</kbd></h3>
+    <div class="options" id="sun" role="group" aria-label="校园时段"></div>
+    <h3><label for="sensitivity">鼠标灵敏度</label><output id="sensitivityValue" for="sensitivity"></output></h3>
+    <input type="range" id="sensitivity" min="25" max="200" step="5" value="100">
+    <button class="textButton" id="restore">恢复默认设置</button>
+  </section>
+
+  <section id="quit" class="panel" aria-labelledby="quitTitle" hidden>
+    <h2 id="quitTitle">退出游戏？</h2>
+    <p>下次进入校园时，将从东门外重新出发。</p>
+    <div class="actions"><button data-go="pause">取消 <kbd>Esc</kbd></button><button class="solid" data-action="exit">退出游戏</button></div>
+  </section>
+
+  <section id="map" aria-labelledby="mapTitle" hidden>
+    <div class="mapHead">
+      <h2 id="mapTitle">校园地图</h2><span>中国人民大学　·　中关村校区</span>
+      <button id="closeMap" data-go="play">返回游戏 <kbd>M</kbd><svg><use href="#cross"/></svg></button>
+    </div>
+    <div class="mapBody">
+      <div id="paper">
+        <div id="mapSpace">
+          <img id="plan" draggable="false" alt="">
+          <div id="markers"></div>
+          <div id="player" role="img" aria-label="你的位置"><svg viewBox="0 0 30 30"><path d="M3 15 25 4l-4 11 4 11Z"/></svg></div>
+        </div>
+        <div class="compass" aria-label="北向偏右约六度"><span>北</span><svg viewBox="0 0 22 34"><path d="M11 0 21 33 11 25 1 33Z"/><path d="M11 0v25L1 33Z"/></svg></div>
+        <div class="mapTools">
+          <button id="recenter" title="我的位置" aria-label="我的位置"><svg><use href="#locate"/></svg></button>
+          <button id="zoomIn" title="放大" aria-label="放大">＋</button>
+          <button id="zoomOut" title="缩小" aria-label="缩小">−</button>
+          <button id="resetMap" title="查看全图" aria-label="查看全图"><svg><use href="#frame"/></svg></button>
+        </div>
+        <span id="scale"></span>
+        <small class="attribution">© OpenStreetMap contributors · ODbL 1.0</small>
+      </div>
+      <div class="directory">
+        <div class="search">
+          <svg><use href="#searchIcon"/></svg>
+          <input type="text" id="query" placeholder="搜索地标、楼宇、校门" aria-label="搜索地点" autocomplete="off" maxlength="60" spellcheck="false">
+          <button id="clearQuery" aria-label="清除搜索" hidden><svg><use href="#cross"/></svg></button>
+        </div>
+        <div id="tabs">
+          <button data-filter="popular" aria-pressed="true">精选地标</button>
+          <button data-filter="all" aria-pressed="false">全部地点</button>
+          <span id="count" aria-live="polite"></span>
+        </div>
+        <div id="results" aria-label="传送地点"></div>
+      </div>
+    </div>
+    <div class="mapFoot"><span class="you">我的位置</span><span class="destination">点击地标传送</span><span>滚轮缩放　·　左键拖动</span></div>
+  </section>
+
+  <section class="panel" id="error" role="alert" hidden>
+    <h2>暂时无法进入校园</h2>
+    <p id="reason"></p>
+    <div class="actions"><button data-action="exit">退出游戏</button><button class="solid" data-action="retry">重新加载</button></div>
+  </section>
+  <script src="boot.js"></script>
+</body>
+</html>
